@@ -95,7 +95,7 @@ canvas{width:100%;height:220px;display:block}
 .warn{background:color-mix(in srgb,#ffb020 15%,transparent);border:1px solid #ffb02088;padding:.7rem 1rem;border-radius:12px;margin-bottom:1rem;font-size:.9rem}
 #toast{position:fixed;bottom:20px;inset-inline:0;margin:auto;width:max-content;max-width:90%;background:var(--tx);color:var(--bg);padding:.7rem 1.2rem;border-radius:12px;z-index:99;transition:.3s}
 
-.card{background:color-mix(in srgb,var(--c) 82%,transparent);backdrop-filter:blur(12px)}
+.card{background:color-mix(in srgb,var(--c) 82%,transparent);backdrop-filter:blur(12px)}.recurring-panel{margin:1rem 0}.recurring-panel h3{margin-bottom:.35rem}.rec-date{display:block;flex:1;min-width:150px;color:var(--mu);font-size:.82rem}.recurring-list{margin-top:.6rem}.recurring-list .row{flex:0 0 auto;align-items:center}.recurring-list .chip{font-size:.78rem;padding:.4rem .65rem}.backup-actions{display:flex;gap:.7rem;flex-wrap:wrap;margin:1rem 0}
 .hero h1{background:linear-gradient(180deg,var(--tx),color-mix(in srgb,var(--a) 60%,var(--tx)));-webkit-background-clip:text;background-clip:text;color:transparent}
 .dn{display:flex;gap:1.5rem;align-items:center;flex-wrap:wrap}.dn svg{width:min(220px,60vw);transform:rotate(0)}
 .lgd{flex:1;min-width:150px}.lgd div{display:flex;gap:.5rem;align-items:center;padding:.25rem 0}.lgd i{width:12px;height:12px;border-radius:50%}
@@ -477,7 +477,7 @@ const sum=(a,ty)=>a.filter(x=>x.t==ty).reduce((s,x)=>s+x.a,0);
 const P={};
 P.dash=()=>{const d=Dt(),i=sum(d.tx,'i'),o=sum(d.tx,'e'),mx=Math.max(i,o,1),k=sec();return`<div class="bal" style="--g:${SG[k]}"><div class="r2"><span class="tg">${ic(SI[k],16)}<span>${t('s'+SN[k])}</span></span><b class="logo">${U().name}</b></div><small>${t('bal')}</small><div class="bn">${$m(i-o)}</div><div class="r2"><span class="pill">${t('tin')} ${$m(i)}</span><span class="pill">${t('tout')} ${$m(o)}</span></div></div><div class="grid"><div class="card"><small>${t('tin')}</small><h3 class="pos">${$m(i)}</h3><div class="pg"><i style="width:${i/mx*100}%"></i></div></div><div class="card"><small>${t('tout')}</small><h3 class="neg">${$m(o)}</h3><div class="pg"><i style="width:${o/mx*100}%;background:#ff5c7a"></i></div></div></div><div class="card"><h4 style="margin-bottom:.4rem">${t('tx')}</h4>${txList(d.tx.slice(-6).reverse(),0)}</div>`};
 const CATS=['food','trans','bills','shop','health','fun','salary','other'],CB=['sales','purch','rent','wages','util','mkt','taxc','other'],cats=()=>sec()=='personal'?CATS:CB,cn=c=>t('c_'+(c||'other')),ym=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
-const txList=(a,del)=>a.length?a.map(x=>`<div class="li"><span>${x.n||cn(x.c)}<br><small style="color:var(--mu)">${cn(x.c)} / ${x.d}</small></span><b class="${x.t=='i'?'pos':'neg'}">${x.t=='i'?'+':'−'}${$m(x.a)}</b>${del?`<button class="ib" onclick="delTx(${x.id})" aria-label="Delete">${ic('trash',16)}</button>`:''}</div>`).join(''):`<p style="color:var(--mu)">${t('empty')}</p>`;
+const txList=(a,del)=>a.length?a.map(x=>`<div class="li"><span>${escX(x.n||cn(x.c))}<br><small style="color:var(--mu)">${cn(x.c)} / ${escX(x.d||'')}</small></span><b class="${x.t=='i'?'pos':'neg'}">${x.t=='i'?'+':'−'}${$m(x.a)}</b>${del?`<button class="ib" onclick="delTx(${x.id})" aria-label="Delete">${ic('trash',16)}</button>`:''}</div>`).join(''):`<p style="color:var(--mu)">${t('empty')}</p>`;
 P.tx=()=>`<h2 class="pt">${t('tx')}</h2><div class="card" style="margin-bottom:1rem"><div class="row"><select id="tt"><option value="i">${t('inc')}</option><option value="e">${t('exp')}</option></select><select id="tc">${cats().map(c=>`<option value="${c}">${cn(c)}</option>`).join('')}</select><input id="ta" type="number" min="0" step="any" placeholder="${t('amt')}"><input id="tn" placeholder="${t('note')}"><button class="btn" onclick="addTx()">${t('add')}</button></div></div><div class="card"><input id="ts" oninput="fl()" placeholder="${t('search')}"><div id="tl">${txList(Dt().tx.slice().reverse(),1)}</div></div>`;
 function fl(){const q=$('#ts').value.toLowerCase();$('#tl').innerHTML=txList(Dt().tx.filter(x=>((x.n||'')+cn(x.c)).toLowerCase().includes(q)).reverse(),1)}
 function addTx(){const a=+$('#ta').value;if(!(a>0))return toast(t('bad'));Dt().tx.push({id:Date.now(),t:$('#tt').value,a,c:$('#tc').value,n:$('#tn').value,d:new Date().toLocaleDateString(S.p.lang),m:ym(new Date())});save();notifyXamiy($('#tt').value=='i'?'income':'expense','XAMİY',t($('#tt').value=='i'?'inc':'exp')+' · '+$m(a));nav('tx')}
@@ -588,6 +588,159 @@ $$('#more .rv').forEach(e=>io.observe(e));$$('#more .cnt').forEach(e=>co.observe
 const co=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;co.unobserve(e.target);const n=+e.target.dataset.n,t0=performance.now(),st=x=>{const p=Math.min(1,(x-t0)/1400);e.target.textContent=Math.round(n*(1-Math.pow(1-p,3)))+(n>20?'+':'');p<1&&requestAnimationFrame(st)};requestAnimationFrame(st)}),{threshold:.5});
 $('#more').addEventListener('pointermove',e=>{const f=e.target.closest('.ft');if(f){const r=f.getBoundingClientRect();f.style.setProperty('--mx',e.clientX-r.left+'px');f.style.setProperty('--my',e.clientY-r.top+'px')}});
 addEventListener('scroll',()=>$('.top').classList.toggle('sc',scrollY>16),{passive:true});
+
+Object.assign(D.ar,{
+ recurring:'المعاملات المتكررة',recurringDesc:'أنشئ دخلاً أو مصروفاً يتكرر تلقائياً حسب الجدول.',
+ frequency:'التكرار',daily:'يومياً',weekly:'أسبوعياً',monthly:'شهرياً',yearly:'سنوياً',
+ startDate:'تاريخ البداية',endDate:'تاريخ النهاية (اختياري)',addRecurring:'إضافة جدول متكرر',
+ active:'نشط',paused:'متوقف',pause:'إيقاف مؤقت',resume:'استئناف',deleteSchedule:'حذف الجدول',
+ deleteScheduleConfirm:'سيُحذف الجدول فقط، وستبقى المعاملات التي أُنشئت سابقاً. هل تريد المتابعة؟',
+ recurringNone:'لا توجد جداول متكررة.',recurringAdded:'تمت إضافة الجدول المتكرر.',
+ recurringNote:'تُنشأ المعاملة تلقائياً عند فتح التطبيق أو أثناء استخدامه في يوم الاستحقاق.',
+ backup:'النسخ الاحتياطي والاستعادة',backupDesc:'صدّر بياناتك أو استعد نسخة سابقة بأمان.',
+ exportBackup:'تنزيل نسخة احتياطية',importBackup:'استعادة نسخة احتياطية',
+ backupHint:'لا تتضمن النسخة كلمات المرور أو بيانات تسجيل الدخول. تشمل بيانات أقسام حسابك وإعدادات العرض.',
+ backupReady:'تم إنشاء النسخة الاحتياطية.',backupBad:'ملف النسخة الاحتياطية غير صالح أو غير مدعوم.',
+ backupConfirm:'سيتم استبدال بيانات أقسام حسابك الحالية بالنسخة المختارة. لن تتغير بيانات الدخول. هل تريد المتابعة؟',
+ backupDone:'تمت استعادة النسخة الاحتياطية.',backupFail:'تعذرت الاستعادة؛ لم يتم تغيير بياناتك.'
+});
+Object.assign(D.en,{
+ recurring:'Recurring transactions',recurringDesc:'Automatically create income or expenses on a schedule.',
+ frequency:'Frequency',daily:'Daily',weekly:'Weekly',monthly:'Monthly',yearly:'Yearly',
+ startDate:'Start date',endDate:'End date (optional)',addRecurring:'Add recurring schedule',
+ active:'Active',paused:'Paused',pause:'Pause',resume:'Resume',deleteSchedule:'Delete schedule',
+ deleteScheduleConfirm:'Only the schedule will be deleted; transactions already created will remain. Continue?',
+ recurringNone:'No recurring schedules yet.',recurringAdded:'Recurring schedule added.',
+ recurringNote:'Transactions are generated when you open or use the app on or after their due date.',
+ backup:'Backup & restore',backupDesc:'Export your data or safely restore an earlier backup.',
+ exportBackup:'Download backup',importBackup:'Restore backup',
+ backupHint:'Backups exclude passwords and sign-in credentials. They include your account sections and display preferences.',
+ backupReady:'Backup created.',backupBad:'The backup file is invalid or unsupported.',
+ backupConfirm:'This will replace the current data in your account sections with the selected backup. Sign-in details will not change. Continue?',
+ backupDone:'Backup restored.',backupFail:'Restore failed; your data was not changed.'
+});
+IC.recurring=IC.att;IC.backup=IC.shield;
+for(const k of Object.keys(SEC)){const i=SEC[k].indexOf('tx');if(i>=0)SEC[k].splice(i+1,0,'recurring','backup')}
+function localDateISO(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function validDateISO(v){if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const [y,m,d]=v.split('-').map(Number),z=new Date(Date.UTC(y,m-1,d));return z.getUTCFullYear()===y&&z.getUTCMonth()===m-1&&z.getUTCDate()===d}
+function recurringDate(start,frequency,index){
+ const [y,m,day]=start.split('-').map(Number);let yy=y,mm=m,dd=day;
+ if(frequency==='daily'||frequency==='weekly'){const z=new Date(Date.UTC(y,m-1,day+(frequency==='weekly'?7:1)*index));return z.toISOString().slice(0,10)}
+ if(frequency==='monthly'){const total=y*12+(m-1)+index;yy=Math.floor(total/12);mm=total%12+1}else{yy=y+index}
+ const last=new Date(Date.UTC(yy,mm,0)).getUTCDate();dd=Math.min(day,last);
+ return yy+'-'+String(mm).padStart(2,'0')+'-'+String(dd).padStart(2,'0')
+}
+function processRecurring(){
+ if(!U())return;
+ const d=Dt(),arr=d.recurring||[];if(!arr.length)return;
+ const today=localDateISO(new Date());let changed=false;
+ for(const r of arr){
+  if(!r.active||!r.start||!['daily','weekly','monthly','yearly'].includes(r.frequency))continue;
+  let guard=0;
+  while(guard++<5000){
+   const date=recurringDate(r.start,r.frequency,Number(r.nextIndex)||0);
+   if(date>today)break;
+   if(r.end&&date>r.end){r.active=false;changed=true;break}
+   const id='rec-'+r.id+'-'+date;
+   if(!d.tx.some(x=>String(x.id)===id)){
+    const [y,m,day]=date.split('-').map(Number),dt=new Date(y,m-1,day,12);
+    d.tx.push({id,t:r.t,a:r.a,c:r.c,n:r.n,d:dt.toLocaleDateString(S.p.lang),m:ym(dt),rid:r.id,source:'recurring'})
+   }
+   r.nextIndex=(Number(r.nextIndex)||0)+1;changed=true
+  }
+  if(guard>5000)continue;
+  if(r.end&&recurringDate(r.start,r.frequency,Number(r.nextIndex)||0)>r.end&&r.active){r.active=false;changed=true}
+ }
+ if(changed)save()
+}
+function addRecurring(){
+ const a=Number($('#ra').value),start=$('#rs').value,end=$('#re').value,frequency=$('#rf').value;
+ if(!(a>0)||!Number.isFinite(a)||!start||(end&&end<start))return toast(t('bad'));
+ const d=Dt();d.recurring=d.recurring||[];
+ d.recurring.push({id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),t:$('#rt').value,a,c:$('#rc').value,n:$('#rn').value.trim(),frequency,start,end:end||null,nextIndex:0,active:true,createdAt:new Date().toISOString()});
+ save();processRecurring();nav('recurring');toast(t('recurringAdded'))
+}
+function toggleRecurring(id){
+ const r=(Dt().recurring||[]).find(x=>x.id===id);
+ if(r){
+  if(r.active){r.active=false;r.pausedAt=localDateISO(new Date())}
+  else{const today=localDateISO(new Date());while(recurringDate(r.start,r.frequency,Number(r.nextIndex)||0)<today)r.nextIndex=(Number(r.nextIndex)||0)+1;r.active=true;delete r.pausedAt}
+  save();nav('recurring')
+ }
+}
+function deleteRecurring(id){
+ if(!confirm(t('deleteScheduleConfirm')))return;
+ const d=Dt();d.recurring=(d.recurring||[]).filter(x=>x.id!==id);save();nav('recurring')
+}
+P.recurring=()=>{
+ processRecurring();const d=Dt(),r=d.recurring||[];
+ const categories=cats().map(c=>'<option value="'+c+'">'+escX(cn(c))+'</option>').join('');
+ const rows=r.map(x=>'<div class="li"><span><b>'+(x.t==='i'?'+':'−')+$m(x.a)+'</b> · '+escX(x.n||cn(x.c))+'<br><small>'+t(x.frequency)+' · '+escX(x.start)+(x.end?' → '+escX(x.end):'')+' · '+(x.active?t('active'):t('paused'))+'</small></span><span class="row"><button class="chip" onclick="toggleRecurring(\\''+escX(x.id)+'\\')">'+(x.active?t('pause'):t('resume'))+'</button><button class="chip" onclick="deleteRecurring(\\''+escX(x.id)+'\\')">'+t('deleteSchedule')+'</button></span></div>').join('');
+ return '<h2 class="pt">'+t('recurring')+'</h2><section class="card recurring-panel"><p class="set-help">'+t('recurringDesc')+'</p><div class="row"><select id="rt"><option value="i">'+t('inc')+'</option><option value="e">'+t('exp')+'</option></select><select id="rc">'+categories+'</select><input id="ra" type="number" min="0" step="any" placeholder="'+t('amt')+'"><input id="rn" maxlength="1000" placeholder="'+t('note')+'"></div><div class="row"><select id="rf"><option value="daily">'+t('daily')+'</option><option value="weekly">'+t('weekly')+'</option><option value="monthly" selected>'+t('monthly')+'</option><option value="yearly">'+t('yearly')+'</option></select><label class="rec-date">'+t('startDate')+'<input id="rs" type="date" value="'+localDateISO(new Date())+'"></label><label class="rec-date">'+t('endDate')+'<input id="re" type="date"></label><button class="btn" onclick="addRecurring()">'+t('addRecurring')+'</button></div><p class="set-help">'+t('recurringNote')+'</p><div class="recurring-list">'+(rows||'<p class="set-help">'+t('recurringNone')+'</p>')+'</div></section>'
+};
+const BACKUP_FORMAT='xamiy-backup',BACKUP_VERSION=1;
+function backupPreferences(){const keys=['lang','theme','color','font','bg','mo','speed','hover','sound','notifications'],p={};for(const k of keys)if(S.p&&Object.prototype.hasOwnProperty.call(S.p,k))p[k]=S.p[k];return p}
+function currentUserData(){const out={};for(const k of Object.keys(S.d||{})){if(k===S.sess||k.startsWith(S.sess+':'))out[k.slice(S.sess.length)]=JSON.parse(JSON.stringify(S.d[k]))}return out}
+function downloadBackup(){
+ try{
+  const payload={format:BACKUP_FORMAT,version:BACKUP_VERSION,exportedAt:new Date().toISOString(),account:{cur:U()?.cur||'USD',sec:U()?.sec||'personal'},preferences:backupPreferences(),data:currentUserData()};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='xamiy-backup-'+localDateISO(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast(t('backupReady'))
+ }catch(e){toast(t('backupFail'))}
+}
+function safeBackupObject(v,depth=0){
+ if(depth>30)return false;
+ if(v===null||['string','number','boolean'].includes(typeof v))return typeof v!=='number'||Number.isFinite(v);
+ if(Array.isArray(v))return v.length<=100000&&v.every(x=>safeBackupObject(x,depth+1));
+ if(typeof v!=='object')return false;
+ for(const k of Object.keys(v)){if(['__proto__','prototype','constructor'].includes(k)||!safeBackupObject(v[k],depth+1))return false}
+ return true
+}
+function validateBackup(x){
+ if(!x||typeof x!=='object'||Array.isArray(x)||x.format!==BACKUP_FORMAT||x.version!==BACKUP_VERSION||!x.data||typeof x.data!=='object'||Array.isArray(x.data)||!safeBackupObject(x.data)||!safeBackupObject(x.preferences||{}))return false;
+ const allowed=new Set(['',':business',':advanced']),catsAllowed=['food','trans','bills','shop','health','fun','salary','other','sales','purch','rent','wages','util','mkt','taxc'];
+ for(const [k,v] of Object.entries(x.data)){
+  if(!allowed.has(k)||!v||typeof v!=='object'||Array.isArray(v))return false;
+  if(v.tx!==undefined&&(!Array.isArray(v.tx)||v.tx.length>100000||v.tx.some(q=>!q||typeof q!=='object'||Array.isArray(q)||!['i','e'].includes(q.t)||!(typeof q.id==='number'&&Number.isFinite(q.id)||typeof q.id==='string'&&/^[-a-z0-9:]{1,120}$/i.test(q.id))||!catsAllowed.includes(q.c)||!Number.isFinite(q.a)||q.a<=0||(q.n!==undefined&&(typeof q.n!=='string'||q.n.length>1000))||(q.d!==undefined&&(typeof q.d!=='string'||q.d.length>50)))))return false;
+  if(v.goals!==undefined&&!Array.isArray(v.goals))return false;
+  if(v.recurring!==undefined&&(!Array.isArray(v.recurring)||v.recurring.length>10000||v.recurring.some(r=>!r||typeof r!=='object'||!/^[-a-z0-9]{1,100}$/i.test(String(r.id||''))||!['i','e'].includes(r.t)||!Number.isFinite(r.a)||r.a<=0||!catsAllowed.includes(r.c)||typeof r.n!=='string'||r.n.length>1000||!['daily','weekly','monthly','yearly'].includes(r.frequency)||!validDateISO(r.start)||!(r.end===null||r.end===undefined||validDateISO(r.end))||!Number.isInteger(r.nextIndex)||r.nextIndex<0||typeof r.active!=='boolean')))return false
+ }
+ const p=x.preferences||{};
+ if(p.lang!==undefined&&!['ar','en'].includes(p.lang))return false;
+ if(p.theme!==undefined&&!['dark','light'].includes(p.theme))return false;
+ if(p.color!==undefined&&!/^#[0-9a-f]{6}$/i.test(p.color))return false;
+ if(p.font!==undefined&&!['Cairo','Tajawal','Almarai','Inter','Poppins'].includes(p.font))return false;
+ if(p.bg!==undefined&&!['plain','grad','grid','dots','aurora','mesh','waves','glass','photo1','photo2','photo3','photo4','photo5','photo6','photo7','photo8'].includes(p.bg))return false;
+ if(p.mo!==undefined&&!['slide','fade','zoom','rise','none'].includes(p.mo))return false;
+ if(p.speed!==undefined&&(!Number.isFinite(p.speed)||p.speed<.5||p.speed>2))return false;
+ if(p.hover!==undefined&&![0,1].includes(p.hover))return false;
+ if(p.sound!==undefined&&![0,1].includes(p.sound))return false;
+ if(p.notifications!==undefined&&(!p.notifications||typeof p.notifications!=='object'||Array.isArray(p.notifications)||Object.values(p.notifications).some(v=>typeof v!=='boolean')))return false;
+ if(x.account&&x.account.cur!==undefined&&!/^[A-Z]{3}$/.test(x.account.cur))return false;
+ if(x.account&&x.account.sec!==undefined&&!['personal','business','advanced'].includes(x.account.sec))return false;
+ return true
+}
+async function restoreBackupFile(input){
+ const file=input.files&&input.files[0];input.value='';if(!file)return;
+ if(file.size>10*1024*1024)return toast(t('backupBad'));
+ try{
+  const parsed=JSON.parse(await file.text());if(!validateBackup(parsed))return toast(t('backupBad'));
+  if(!confirm(t('backupConfirm')))return;
+  const next=JSON.parse(JSON.stringify(S)),prefix=S.sess;
+  for(const k of Object.keys(next.d||{}))if(k===prefix||k.startsWith(prefix+':'))delete next.d[k];
+  for(const [suffix,data] of Object.entries(parsed.data))next.d[prefix+suffix]=data;
+  const allowed=['lang','theme','color','font','bg','mo','speed','hover','sound','notifications'];next.p=next.p||{};
+  for(const k of allowed)if(Object.prototype.hasOwnProperty.call(parsed.preferences||{},k))next.p[k]=parsed.preferences[k];
+  if(next.users&&next.users[prefix]&&parsed.account){if(parsed.account.cur)next.users[prefix].cur=parsed.account.cur;if(parsed.account.sec)next.users[prefix].sec=parsed.account.sec}
+  const serialized=JSON.stringify(next);if(serialized.length>10*1024*1024)throw new Error('storage-limit');
+  localStorage.setItem('xamiy',serialized);S=next;applyP();nav(cur);toast(t('backupDone'))
+ }catch(e){toast(t('backupFail'))}
+}
+P.backup=()=>'<h2 class="pt">'+t('backup')+'</h2><section class="card"><p class="set-help">'+t('backupDesc')+'</p><p class="set-help">'+t('backupHint')+'</p><div class="backup-actions"><button class="btn" onclick="downloadBackup()">'+t('exportBackup')+'</button><button class="btn g" onclick="document.getElementById(\\'backupFile\\').click()">'+t('importBackup')+'</button></div><input id="backupFile" type="file" accept="application/json,.json" hidden onchange="restoreBackupFile(this)"></section>';
+const originalNav=nav;nav=function(k){processRecurring();return originalNav(k)};
+setInterval(()=>{if(S.sess&&U())processRecurring()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.sess&&U())processRecurring()});
+
 applyP();if(S.sess&&U()&&U().plan)openApp();
 
 if('serviceWorker'in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
