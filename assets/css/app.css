@@ -363,4 +363,3 @@ html[dir=rtl] #drw{transform:translateX(105%)}html[dir=ltr] #drw{transform:trans
  body.sidebar-collapsed #main{margin-inline-start:68px}
 }
 
-body{font:16px Arial;padding:36px;color:#172033}table{width:100%;border-collapse:collapse}td{padding:14px;border-bottom:1px solid #ddd}
