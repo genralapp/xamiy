@@ -363,3 +363,11 @@ html[dir=rtl] #drw{transform:translateX(105%)}html[dir=ltr] #drw{transform:trans
  body.sidebar-collapsed #main{margin-inline-start:68px}
 }
 
+/* Desktop sidebar: allow independent vertical scrolling when navigation exceeds viewport */
+@media(min-width:901px){
+ #side{min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-color:var(--b) transparent}
+ #side::-webkit-scrollbar{width:7px}
+ #side::-webkit-scrollbar-thumb{background:var(--b);border-radius:8px}
+ #side::-webkit-scrollbar-track{background:transparent}
+ #side button{flex:0 0 auto}
+}
