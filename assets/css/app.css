@@ -371,3 +371,20 @@ html[dir=rtl] #drw{transform:translateX(105%)}html[dir=ltr] #drw{transform:trans
  #side::-webkit-scrollbar-track{background:transparent}
  #side button{flex:0 0 auto}
 }
+
+/* Shared section tools and accessible add-item dialog */
+.section-tools{display:grid;grid-template-columns:minmax(180px,1fr) minmax(140px,.45fr) auto;gap:.65rem;align-items:center;margin:0 0 1rem;width:100%}
+.section-tools input,.section-tools select{min-width:0;width:100%;min-height:46px;border:1px solid var(--b);border-radius:13px;background:var(--c);color:var(--tx);padding:.7rem .9rem}
+.section-tools .btn{min-height:46px;white-space:nowrap}
+.section-item[hidden]{display:none!important}
+.section-modal{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:clamp(.7rem,3vw,1.5rem);background:rgba(4,8,18,.72);backdrop-filter:blur(9px)}
+.section-modal[hidden]{display:none!important}
+.section-modal-dialog{width:min(760px,100%);max-height:min(90dvh,900px);overflow:auto;padding:clamp(1rem,3vw,1.5rem);border:1px solid var(--b);border-radius:22px;background:var(--c);box-shadow:0 24px 90px rgba(0,0,0,.35)}
+.section-modal-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1rem;font-size:1.08rem}
+#sectionAddBody>.card{width:100%;margin:0!important;padding:0;border:0;box-shadow:none;background:transparent}
+#sectionAddBody>.card .row{align-items:stretch}
+.section-customize-btn{display:flex;align-items:center;gap:.5rem;margin-top:1rem}
+.section-customize{margin-top:.8rem;padding:1rem;border:1px solid var(--b);border-radius:15px;background:color-mix(in srgb,var(--a) 5%,var(--c))}
+.section-customize label{display:grid;gap:.5rem;font-weight:700}
+.section-customize input{width:100%;min-height:44px;padding:.7rem .85rem;border:1px solid var(--b);border-radius:12px;background:var(--bg);color:var(--tx)}
+@media(max-width:650px){.section-tools{grid-template-columns:minmax(0,1fr) minmax(110px,.65fr)}.section-tools .btn{grid-column:1/-1;width:100%}.section-modal-dialog{border-radius:18px;padding:1rem}#sectionAddBody>.card .row{display:grid;grid-template-columns:1fr;gap:.65rem}}
